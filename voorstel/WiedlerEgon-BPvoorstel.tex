@@ -1,0 +1,71 @@
+%==============================================================================
+% Sjabloon onderzoeksvoorstel bachproef
+%==============================================================================
+% Gebaseerd op document class `hogent-article'
+% zie <https://github.com/HoGentTIN/latex-hogent-article>
+
+% Voor een voorstel in het Engels: voeg de documentclass-optie [english] toe.
+% Let op: kan enkel na toestemming van de bachelorproefcoördinator!
+\documentclass{hogent-article}
+
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+% Invoegen bibliografiebestand
+\addbibresource{voorstel.bib}
+
+% Informatie over de opleiding, het vak en soort opdracht
+\studyprogramme{Professionele bachelor toegepaste informatica}
+\course{Bachelorproef}
+\assignmenttype{Onderzoeksvoorstel}
+% Voor een voorstel in het Engels, haal de volgende 3 regels uit commentaar
+% \studyprogramme{Bachelor of applied information technology}
+% \course{Bachelor thesis}
+% \assignmenttype{Research proposal}
+
+\academicyear{2026-2027} % TODO: pas het academiejaar aan
+
+% TODO: Werktitel
+\title{Geautomatiseerde detectie, registratie en controle van eindtoestellen en randapparatuur ter verbetering van de betrouwbaarheid van de configuratiedatabank in Freshservice bij Easyfairs België}
+
+% TODO: Studentnaam en emailadres invullen
+\author{Egon Wiedler}
+\email{egon.wiedler@student.hogent.be}
+
+% TODO: Medestudent
+% Gaat het om een bachelorproef in samenwerking met een student in een andere
+% opleiding? Geef dan de naam en emailadres hier
+% \author{Yasmine Alaoui (naam opleiding)}
+% \email{yasmine.alaoui@student.hogent.be}
+
+% TODO: Geef de co-promotor op
+\supervisor[Co-promotor]{obekend (, \href{mailto:sigrid.beekman@synalco.be}{sigrid.beekman@synalco.be})}
+
+% Binnen welke specialisatierichting uit 3TI situeert dit onderzoek zich?
+% Kies uit deze lijst:
+%
+% - Mobile \& Enterprise development
+% - AI \& Data Engineering
+% - Functional \& Business Analysis
+% - System \& Network Administrator
+% - Mainframe Expert
+% - Als het onderzoek niet past binnen een van deze domeinen specifieer je deze
+%   zelf
+%
+\specialisation{System \& Network Administrator}
+\keywords{IT asset management, configuratiebeheer, automatisatie, Freshservice, powershell}
+
+\begin{document}
+
+\begin{abstract}
+	Easyfairs België beheert de informaticamiddelen van zijn medewerkers in de configuratie databank van het servicedeskplatform Freshservice. Er zijn ongeveer 1.467 registraties, daarvan zouden er 30-35 procent niet langer in gebruik zijn. Daarnaast schat de lokale IT-dienst de betrouwbaarheid in op 70-80 procent. Laptops worden automatisch gedetecteerd, maar schermen, dockingstations en andere randapperatuur worden manueel geregistreerd. Dit onderzoek gaat na hoe de betrouwbaarheid van de configuratie databank verhoogd kan worden door een geautomatiseerde detectie , regristratie en controle van eindtoestellen en randapparatuur, zonder afhankelijk te zijn van centraal beheerde toegangsrechten. Het gestreefde resultaat is een werkende Proof-of-Concept (PoC) met scripts, een opschoningsprocedure en meetbare kwaliteitsindicatoren. Deze zal een combinatie zijn van een nulmeting op een export van de inventaris en een gelaagde steekproef, een requiremantsanalyse op basis van info verkregen uit de IT-dienst, een vergelijkende studie van automatiseringsalternatieven en de bouw van een Proof-of-Concept in powershell en python. Een eindmeting met dezelfde indicatoren voor volledigheid, actualiteit en uniciteit zal het effect in kaart brengen. De verwachting is dat vooral de actualiteit en juistheid van gebruikerstoewijzingen stijgen. Dit terwijl dockingstations moeilijker automatisch te detecteren zijn. Het onderzoek levert de IT-dienst van Easyfairs een herbruikbare manier om de inventaris blijvend correct te houden.
+	\end{abstract}
+
+\tableofcontents
+
+% De hoofdtekst van het voorstel zit in een apart bestand, zodat het makkelijk
+% kan opgenomen worden in de bijlagen van de bachelorproef zelf.
+\input{voorstel-inhoud}
+
+\printbibliography[heading=bibintoc]
+
+\end{document}

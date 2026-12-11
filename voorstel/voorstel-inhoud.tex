@@ -1,0 +1,168 @@
+%---------- Inleiding ---------------------------------------------------------
+
+% TODO: Is dit voorstel gebaseerd op een paper van Research Methods die je
+% vorig jaar hebt ingediend? Heb je daarbij eventueel samengewerkt met een
+% andere student?
+% Zo ja, haal dan de tekst hieronder uit commentaar en pas aan.
+
+%\paragraph{Opmerking}
+
+% Dit voorstel is gebaseerd op het onderzoeksvoorstel dat werd geschreven in het
+% kader van het vak Research Methods dat ik (vorig/dit) academiejaar heb
+% uitgewerkt (met medesturent VOORNAAM NAAM als mede-auteur).
+% 
+
+\section{Inleiding}%
+\label{sec:inleiding}
+
+IT asset management gaat over alle infrastructuur en processen die nodig zijn om de hardware en software van een organisatie gedurende hun volledige levenscyclus te beheren, van aankoop tot afvoer ~\autocite{KamalPetree2006}. De internationale norm ISO 19770-1 legt de vereisten voor zo'n beheersysteem vast en noemt de betrouwbare gegevens als eerste stap in de implementatie ~\autocite{ISO2017}. In een omgeving die werkt volgens het ITIL-Framework worden die gegevens bijgehouden in een databank of \emph{configuration management database} (CMDB).
+
+\paragraph{Casus} Easyfairs België gebruikt het freshService systeem voor zowel ticketbeheer als assetbeheer. De CMDB bevat ongeveer 1.467 assetregistaties, waarvan naar schatting 30-35\,\% niet meer actief in gebruik is. De IT-dienst schat de betrouwbaarheid van deze inventaris op 70 tot 80 \,\%, met de verkeerde gebruikstoewijzing, ontbrekende toestellen en verouderde registraties als meest voorkomende fouten (R. Bashota, persoonlijke communicatie, 29~oktober 2026). Laptops worden gedetecteerd door de Discovery agent van Freshservice, terwijl schermen, dockingstations en andere hardware manueel geregistreerd worden. Microsoft Intune beheert de laptops en pc's, maar een koppeling tussen intune en freshservice is niet actief. Toegang tot Microsoft Graph API vereist goedkuring van de centrale IT-afdeling in Brussel en is niet gegarandeerd.
+
+\paragraph{Probleemstelling} Een onbetrouwbare inventaris leidt vaak tot extra manueel werk en een onduidelijk eigenaarschap van toestellen. Daarnaast kan een organisatie die de locatie en configuratie van haar toestellen niet kan  opvolgen, kwetsbaar worden voor bepaalde beveiligingsdreigingen~\autocite{StoneEtAl2018}. Een oplossing moet bovendien werken met de middelen en rechten die lokaal beschikbaar zijn.
+
+\paragraph{Onderzoeksvraag.} De centrale onderzoeksvraag luidt als volgt: 
+
+\begin{quote}
+	Hoe kan de betrouwbaarheid van de CMDB van Easyfairs België in Freshservice verhoogd worden door geautomatiseerde detectie, registratie en controle van eindtoestellen en randapparatuur, zonder afhankelijk te zijn van centraal beheerde toegangsrechten zoals de Microsoft Graph API?
+\end{quote}
+
+\noindent Deelvragen over het probleemdomein:
+\begin{enumerate}
+	\item Hoe verloopt het assetbeheer vandaag: welke assets worden automatisch gedetecteerd en welke manueel geregistreerd?
+	\item Wat is de huidige datakwaliteit van de CMDB, gemeten op volledigheid, juistheid, actualiteit en uniciteit?
+	\item Welke oorzaken liggen aan de basis van verkeerde toewijzingen, ontbrekende toestellen en verouderde registraties?
+	\item Aan welke vereisten en beperkingen moet een oplossing voldoen?
+\end{enumerate}
+
+\noindent Deelvragen over het oplossingsdomein:
+\begin{enumerate}
+	\item Welke methoden bestaan er om de kwaliteit van een inventaris objectief te meten en te verbeteren?
+	\item Welke automatiseringsmogelijkheden bieden Freshservice en Intune binnen de lokale rechten, en hoe scoren ze op de opgestelde vereisten?
+	\item Hoe kunnen schermen en andere randapparatuur automatisch gedetecteerd en aan de juiste gebruiker gekoppeld worden?
+	\item Hoe kunnen inactieve, verouderde en dubbele registraties automatisch opgespoord worden?
+	\item In welke mate verbetert de uitgewerkte oplossing de datakwaliteit ten opzichte van de nulmeting?
+\end{enumerate}
+
+\paragraph{Doelstelling.} Het concrete eindresultaat is een proof-of-concept (PoC) dat bestaat uit: een script dat randapperatuur detecteerd en via de Freshservice API registreert, een script die de CMDB periodiek controleert op interactieve, verouderde en dubbele registraties, en een gedocumenteerde procedure voor de IT-dienst. Het onderzoek is geslaagd wanneer de PoC werkt op de pilootgroep van toestellen en de nameting het effect op de vier kwaliteitsindicatoren aantoont. De streefwaarden voor die indicatoren worden in fase 2 samen met de IT-dienst vastgelegd.
+
+%---------- Stand van zaken ---------------------------------------------------
+
+\section{Literatuurstudie}%
+\label{sec:literatuurstudie}
+
+\subsection{Assetbeheer en configuratiebeheer}
+
+Volgens \textcite{KamalPetree2006} is een duurzame oplossing voor assetbeheer gebaseerd op het beleid en de werkwijzen van de organisatie. En uiteraard niet op de standaard instellingen van het softwareproduct. De norm ISO/IEC 19770-1 deelt implementatie op in drie verschillende lagen, waarvan het eerste niveau betrouwbare gegevens als doel heeft~\autocite{ISO2017}. \textcite{StoneEtAl2018} tonen in een implementatie van het National Institute of Standards  and Technology hoe een geautomatiseerd platform de locatie en config van toestellen centraal opvolgt. 
+
+
+Casestudies tonen dat de invoering van configuratiebeheer meer vraagt dan een tool. \textcite{CoutoIshitani2018} beschrijven de implemantatie van de ITIL-module voor configuratiebeheer bij een Braziliaanse overheid instituut en meet daarbij de tevredenheid van de gebruikers. \textcite{TanEtAl2009} identificeren in een case studie bij Queensland Health de steun van een hogerop persson als cruciale factor. Deze studies richten zich echter op grote, orgznisatiebeheerde toepassingen.
+
+
+
+\subsection{Datakwaliteit meten}
+
+Datakwaliteit is meer dan alleen juistheid: \textcite{WangStrong1996} Het onderscheiden van  intristieke, contextuele, representationele en toegankelijkheidsdimensies. Om deze meetbaar te maken stelllen \textcite{PipinoEtAl2002} eenvoudige verhoudingsmaten voor, waarbij het aandeel ongewenst uitkomsten van één wordt afgetrokken: 
+\begin{equation}
+	\label{eq:ratio}
+	Q = 1 - \frac{\text{aantal ongewenste uitkomsten}}{\text{totaal aantal uitkomsten}}
+\end{equation}
+Methedologieën voor datakwaliteit volgens doorgaans een fase van meten, gevolgd door een fase van verbeteringen~\autocite{BatiniEtAl2009}. Dit onderzoek past die opbouw toe met ten eerste een nulmeting, een verbetring en een nameting.
+
+
+\subsection{Automatische detectie in Freshservice}
+
+De Freshservice Discovery Agent haalt hardware- en software-informatie op Windows-toestellen op via WMI-queries~\autocite{FreshworksAgentArchitectuur}. De agent herkent een toestel aan zijn serienummer: zonder overeenkomst wordt een nieuwe asset aangemaakt, met overeenkomst wordt bestaande asset bijgewerkt~\autocite{FreshworksAPI}. De combinatie ven beide maakt het mogelijk om randapperatuur automatisch te registreren en aan de gebruiker van de laptop te koppelen.Of dat in de praktijk betrouwbaar werkt, onder meer voor dockingstations, is een open vraag die dit onderzoek zal beantwoorden.
+
+% Voor literatuurverwijzingen zijn er twee belangrijke commando's:
+% \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
+%   geen onderdeel is van de zin.
+% \textcite{KEY} => Auteur (jaartal)  Gebruik dit als de auteursnaam wel een
+%   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
+%   ...'')
+
+
+
+%---------- Methodologie ------------------------------------------------------
+\section{Methodologie}%
+\label{sec:methodologie}
+
+Het onderzoek combineert een vergelijkende studie met een proof-of-concept en een voor- en nameting. Tabel~\ref{tab:planning} geeft een overzicht van de fasen, de planning en de deliverables. De planning gaat uit van één bachelorproefdag per week vanaf de start van de stage op 8~februari 2027.
+
+
+\paragraph{Fase 1: probleemanalyse en nulmeting.} Intervieuws met de IT-coördinator en een service deskmedewerker brengen het huidige assetbeheer in kaart. Een CSV-export van de CMDB vormt de basis voor de meting van voledigheid, actualiteit en uniciteit volgens formule~\eqref{eq:ratio}. Om de juistheid te meten, wordt een steekpreof uitgevoerd bestaande uit: 100 registraties, gestratificeerd per assettype, fysiek gecontroleerd op gebruiker en locatie. Een python-script berekent de indicatoren, zodat de meting reproduceerbaar is. de ruwe axports blijven ongewijzigd.
+
+\begin{itemize}
+	\item \emph{Volledigheid}: aandeel registraties waarvan de verplichte velden (serienummer, type, gebruiker, locatie, status) ingevuld zijn.
+	\item \emph{Juistheid}: aandeel gecontroleerde registraties waarvan gebruiker en locatie overeenkomen met de werkelijkheid.
+	\item \emph{Actualiteit}: aandeel actieve registraties waarvan de laatste detectie of controle recenter is dan een termijn die in fase~2 wordt vastgelegd.
+	\item \emph{Uniciteit}: één min het aandeel registraties met een dubbel serienummer.
+\end{itemize}
+
+
+\paragraph{Fase 2: requirements.} Op basis van de interviews wordt een lijst van functionele en niet functionele vereisten opgesteld en geprioriteerd met de MoSCoW-methode. Een voorbeeld van een \emph{must have} is dat de oplossing geen rechten in Microsoft Graph vereist.
+
+
+\paragraph{Fase 3: vergelijkende studie.} Een literatuuronderzoek levert een llange lijst van alternatieven op, zoals manuele registratie met asset-tegs en de scanfunctie van de Freshservice-app, een WMI-script met de Freshservice API, de Discovery Probe, de Workflow Automator en de native Intune-integratie. Een samenvattende tabel toetst elk alternatief aan de vereisten en leidt tot een korte lijst.
+
+
+\paragraph{Fase 4: proof-of-concept.} Het gekozen alternatief wordt uitgewerkt in Powershell en Python. Omdat Easyfairs België geen testomgeving heeft, draaien scripts eerst enkel in een dru run. Dit betekent dat ze enkel gegevens lezen en schrijven dan de voorgestelde wijzigingen naar een CSV-bestand. Na goedkeuring door de IT-coördinatoren volgt een pilootfase op een beperkte groep laptops van het kantoor in Gent, Met scriptuitrol via Intune. Alle scripts, configuratiebestanden en handleidingen staan in een GIT-repository.
+
+
+
+\paragraph{Fase 5: nameting en evaluatie.} De indicatoren uit fase-1 worden opnieuw berekend en op de volledige SMDB en op dezelfde steekproef. Omdat de steekproef dezelfde registraties voor en na controleert, en bekijkt als het verschil in het aandeel correcte registraties significant is.
+
+
+
+\paragraph{Fase 6: conclusies.}Op basis van de resultaten volgen een antwoord op de onderzoeksvraag, aanbevelingen voor de IT-dienst en een overzicht van de resterende beperkingen of tekortkomende gevolgen.
+
+
+\begin{table*}
+	\centering
+	\begin{tabular}{llp{0.42\textwidth}}
+		\toprule
+		\textbf{Fase} & \textbf{Periode} & \textbf{Deliverable} \\
+		\midrule
+		0. Voorbereiding & dec.\ 2026 -- jan.\ 2027 & Finaal voorstel, uitgebreide literatuurstudie \\
+		1. Probleemanalyse, nulmeting & 8 feb.\ -- 26 feb.\ 2027 & Interviewverslagen, CSV-export, notebook met nulmeting \\
+		2. Requirements & 1 mrt.\ -- 5 mrt.\ 2027 & Geprioriteerde lijst van vereisten (MoSCoW) \\
+		3. Vergelijkende studie & 8 mrt.\ -- 19 mrt.\ 2027 & Long list, short list en samenvattende tabel; draft inleiding, literatuurstudie en methodologie \\
+		4. Proof-of-concept & 22 mrt.\ -- 9 apr.\ 2027 & Scripts in Git, resultaten dry run, start pilootfase \\
+		5. Nameting & 12 apr.\ -- 30 apr.\ 2027 & Notebook met nameting, grafieken, statistische toets \\
+		6. Conclusies, afwerking & 3 mei -- eind mei 2027 & Draft en finale versie bachelorproef \\
+		\bottomrule
+	\end{tabular}
+	\caption{\label{tab:planning}Planning per fase. is nog onder voorbehoud en kan gewijzigd worden.}
+\end{table*}
+
+
+%---------- Verwachte resultaten ----------------------------------------------
+\section{Verwacht resultaat, conclusie}%
+\label{sec:verwachte_resultaten}
+
+De verwachting is dat de actualiteit en juuistheid van de gebruikertoewijzingen stijgen. De periodieke controle markeert inactieve registraties automaties, en de koppeling van schermen aan de laptop van de gebruiker vermindert verkeerde toewijzingen. VVoor dockingstations is een minder grote verbetering verwacht. Dit is omdat niet elk model een serienummer via Windows Beschikbaar stelt. Figuur~\ref{fig:mockup} toont hoe de resultaten worden voorgesteld: per kwaliteitsdimensie (x-as) de score in procent (y-as) bij de nulmeting en de nameting.
+
+\begin{figure}
+	\centering
+	\begin{tikzpicture}
+		\begin{axis}[
+			ybar,
+			width=\columnwidth,
+			height=5.5cm,
+			ymin=0, ymax=100,
+			ylabel={Score (\%)},
+			symbolic x coords={Volledigheid,Juistheid,Actualiteit,Uniciteit},
+			xtick=data,
+			x tick label style={font=\scriptsize},
+			bar width=7pt,
+			legend style={at={(0.5,-0.22)},anchor=north,legend columns=2,font=\scriptsize},
+			]
+			\addplot coordinates {(Volledigheid,75) (Juistheid,70) (Actualiteit,65) (Uniciteit,90)};
+			\addplot coordinates {(Volledigheid,90) (Juistheid,85) (Actualiteit,92) (Uniciteit,98)};
+			\legend{Nulmeting, Nameting}
+		\end{axis}
+	\end{tikzpicture}
+	\caption{\label{fig:mockup}Mock-up van de verwachte resultaten. De waarden zijn fictief en dienen enkel om de opzet van de grafiek te tonen.}
+\end{figure}
+
+De IT-dienst van Easyfairs Belgi¨krijgt een herbruikbare werkwijze en scripts om de CMDB blijvend correct te houden zonder afhankelijk te zijn van centrale goedkeuringen. De methode laat toe om de kwaliteit van de Database op te volgen. Wanneer de centrale IT-Afdeling later toegang tot Microsoft Graph verleent, beidt het onderzoek een basis om de native Intune-integratie te evalueren met dezelfde waarden.
